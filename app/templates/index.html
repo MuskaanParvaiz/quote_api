@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quote Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <h1>✨ Quote Generator</h1>
+    <div id="quoteCard" class="card">
+      <p id="quoteText">Click the button to get an inspiring quote.</p>
+    </div>
+
+    <div class="controls">
+      <button id="newQuote">New Quote</button>
+      <button id="copyBtn">Copy</button>
+    </div>
+
+    <footer class="footer">
+      <small>Built with Flask • Preview mode</small>
+    </footer>
+  </main>
+
+<script>
+async function fetchQuote(){
+  try {
+    const res = await fetch('/quote');
+    const data = await res.json();
+    document.getElementById('quoteText').textContent = data.quote ?? data.message ?? "No quote.";
+  } catch(err){
+    document.getElementById('quoteText').textContent = "Error fetching quote.";
+    console.error(err);
+  }
+}
+
+document.getElementById('newQuote').addEventListener('click', fetchQuote);
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = document.getElementById('quoteText').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('Copied to clipboard!');
+  } catch {
+    alert('Copy failed — select and copy manually.');
+  }
+});
+
+// load first quote after page loads
+window.addEventListener('DOMContentLoaded', () => {
+  fetchQuote();
+});
+</script>
+</body>
+</html>
